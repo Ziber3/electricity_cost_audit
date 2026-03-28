@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Electricity Cost Audit V1</title>
+    <link rel="stylesheet" href="/static/app.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Electricity Audit Demo</p>
+          <h1>电价审计多 Agent 演示台</h1>
+          <p class="hero-text">
+            当前页面直接联调 FastAPI 后端，支持演示政策初始化、标准化 JSON 审计、文件上传审计，以及结果摘要展示。
+          </p>
+        </div>
+        <div class="hero-panel">
+          <div class="status-card">
+            <span class="status-label">服务状态</span>
+            <strong id="service-status">检查中</strong>
+            <span id="service-meta" class="muted">等待健康检查</span>
+          </div>
+          <div class="status-card">
+            <span class="status-label">当前流程</span>
+            <strong>规则优先</strong>
+            <span class="muted">复杂案例再进入 Agent 复核</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="dashboard-grid">
+        <section class="panel action-panel">
+          <div class="panel-head">
+            <h2>演示操作</h2>
+            <p>先初始化演示政策，再加载样例 JSON 或上传文件。</p>
+          </div>
+          <div class="button-row">
+            <button id="init-policy-btn" class="btn btn-primary">初始化演示政策</button>
+            <button id="load-sample-btn" class="btn btn-secondary">加载示例账单 JSON</button>
+          </div>
+          <div id="action-feedback" class="inline-feedback muted">尚未执行操作。</div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>标准化 JSON 审计</h2>
+            <p>适合直接验证规则引擎和 Agent 分流结果。</p>
+          </div>
+          <label class="field-label" for="json-payload">账单 JSON</label>
+          <textarea id="json-payload" class="code-area" spellcheck="false"></textarea>
+          <div class="button-row">
+            <button id="audit-json-btn" class="btn btn-primary">提交 JSON 审计</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>文件上传审计</h2>
+            <p>当前已打通 Excel -> Parser -> Standardized JSON -> Audit。</p>
+          </div>
+          <label class="field-label" for="source-type">资料类型</label>
+          <select id="source-type" class="select-input">
+            <option value="bill" selected>bill</option>
+            <option value="contract">contract</option>
+          </select>
+          <label class="field-label" for="file-input">选择文件</label>
+          <input id="file-input" class="file-input" type="file" />
+          <div class="button-row">
+            <button id="audit-file-btn" class="btn btn-primary">上传并审计</button>
+          </div>
+        </section>
+
+        <section class="panel result-panel">
+          <div class="panel-head">
+            <h2>审计结果</h2>
+            <p>展示整体结论、规则结果、Agent 调用和原始响应。</p>
+          </div>
+          <div class="result-summary">
+            <div class="summary-card">
+              <span class="summary-label">总体结论</span>
+              <strong id="summary-overall">-</strong>
+            </div>
+            <div class="summary-card">
+              <span class="summary-label">风险等级</span>
+              <strong id="summary-risk">-</strong>
+            </div>
+            <div class="summary-card">
+              <span class="summary-label">任务编号</span>
+              <strong id="summary-task">-</strong>
+            </div>
+            <div class="summary-card">
+              <span class="summary-label">调用 Agent</span>
+              <strong id="summary-agents">-</strong>
+            </div>
+          </div>
+          <div id="rule-badges" class="badge-grid"></div>
+          <pre id="result-viewer" class="result-viewer">等待请求结果...</pre>
+        </section>
+      </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+  </body>
+  </html>

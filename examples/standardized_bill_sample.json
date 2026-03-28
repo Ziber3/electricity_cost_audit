@@ -1,0 +1,99 @@
+{
+  "audit_task_code": "task_202603_001",
+  "customer": {
+    "customer_id": "cust_1001",
+    "customer_name": "杭州某制造企业",
+    "customer_type": "industrial_commercial",
+    "province_code": "zj",
+    "city_code": "hz",
+    "voltage_level": "high_voltage",
+    "market_participation_status": "grid_agent",
+    "billing_mode": "two_part",
+    "basic_charge_mode": "max_demand",
+    "contract_capacity_kva": 2500,
+    "contract_max_demand_kw": 1800,
+    "power_factor_threshold": 0.9
+  },
+  "contract": {
+    "contract_id": "contract_1001_v3",
+    "contract_no": "HT-2025-POWER-003",
+    "tariff_version": "zj_industrial_2025_v2",
+    "electricity_category": "industrial_commercial",
+    "tariff_class": "high_voltage_two_part",
+    "tou_policy_code": "zj_tou_grid_2025_v2",
+    "capacity_price": 42.0,
+    "demand_price": 38.0,
+    "payment_due_days": 15
+  },
+  "meter_reading": {
+    "meter_id": "meter_main_01",
+    "reading_start_date": "2026-02-01",
+    "reading_end_date": "2026-02-28",
+    "meter_multiplier": 80,
+    "total_kwh": 102000,
+    "peak_kwh": 38000,
+    "flat_kwh": 30000,
+    "valley_kwh": 25000,
+    "tip_kwh": 5000,
+    "deep_valley_kwh": 4000,
+    "max_demand_kw": 1920,
+    "avg_power_factor": 0.86,
+    "data_quality_score": 0.92,
+    "estimate_flag": false
+  },
+  "bill_header": {
+    "bill_id": "bill_202602_1001",
+    "bill_month": "2026-02",
+    "settlement_mode": "grid_agent_purchase",
+    "issue_date": "2026-03-05",
+    "total_amount": 198500.0,
+    "tax_amount": 0,
+    "paid_amount": 50000,
+    "outstanding_amount": 148500,
+    "payment_due_date": "2026-03-20",
+    "late_fee_amount": 0
+  },
+  "bill_line_items": [
+    {
+      "item_type": "energy_charge",
+      "item_name": "电度电费",
+      "quantity": 102000,
+      "unit": "kWh",
+      "unit_price": 1.25,
+      "amount": 127500.0,
+      "calc_basis": "sum(tou_kwh * tou_price)",
+      "rule_version": "zj_tou_grid_2025_v2"
+    },
+    {
+      "item_type": "demand_charge",
+      "item_name": "需量电费",
+      "quantity": 1920,
+      "unit": "kW",
+      "unit_price": 35.0,
+      "amount": 67200.0,
+      "calc_basis": "max_demand_kw * demand_price",
+      "rule_version": "basic_charge_2016_1583"
+    },
+    {
+      "item_type": "power_factor_adjustment",
+      "item_name": "功率因数调整电费",
+      "quantity": null,
+      "unit": null,
+      "unit_price": null,
+      "amount": 3800.0,
+      "calc_basis": "avg_power_factor below threshold",
+      "rule_version": "pf_rule_zj_v1"
+    }
+  ],
+  "audit_events": [
+    {
+      "event_type": "reduce_capacity",
+      "event_start": "2026-01-20",
+      "event_end": null,
+      "event_status": "active",
+      "evidence_ref": "event_reduce_capacity_20260120",
+      "impact_scope": "basic_charge",
+      "estimated_amount_impact": 0
+    }
+  ]
+}

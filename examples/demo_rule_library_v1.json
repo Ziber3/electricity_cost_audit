@@ -1,0 +1,195 @@
+{
+  "version": "internship_demo_rule_library_v1",
+  "scope": "research_demo",
+  "routing_dimensions": [
+    "province_code",
+    "bill_month",
+    "customer.customer_type",
+    "customer.market_participation_status",
+    "customer.billing_mode",
+    "customer.basic_charge_mode",
+    "bill_header.settlement_mode"
+  ],
+  "base_rules": [
+    {
+      "rule_id": "BILL_LINE_SUM_MATCH",
+      "category": "financial_consistency",
+      "priority": "P0",
+      "severity_on_fail": "medium",
+      "needs_agent_on_fail": false,
+      "required_fields": [
+        "bill_header.total_amount",
+        "bill_line_items[].amount"
+      ],
+      "demo_logic": "abs(sum(bill_line_items.amount) - bill_header.total_amount) <= tolerance_amount"
+    },
+    {
+      "rule_id": "TOU_TOTAL_MATCH",
+      "category": "tou_consistency",
+      "priority": "P0",
+      "severity_on_fail": "medium",
+      "needs_agent_on_fail": false,
+      "required_fields": [
+        "meter_reading.total_kwh",
+        "meter_reading.peak_kwh",
+        "meter_reading.flat_kwh",
+        "meter_reading.valley_kwh",
+        "meter_reading.tip_kwh",
+        "meter_reading.deep_valley_kwh"
+      ],
+      "demo_logic": "abs((peak_kwh + flat_kwh + valley_kwh + tip_kwh + deep_valley_kwh) - total_kwh) <= tolerance_kwh"
+    },
+    {
+      "rule_id": "OUTSTANDING_AMOUNT_MATCH",
+      "category": "financial_consistency",
+      "priority": "P0",
+      "severity_on_fail": "medium",
+      "needs_agent_on_fail": false,
+      "required_fields": [
+        "bill_header.total_amount",
+        "bill_header.paid_amount",
+        "bill_header.outstanding_amount"
+      ],
+      "demo_logic": "abs((bill_header.total_amount - bill_header.paid_amount) - bill_header.outstanding_amount) <= tolerance_amount"
+    },
+    {
+      "rule_id": "BASIC_CHARGE_MODE_MATCH",
+      "category": "billing_mode_consistency",
+      "priority": "P0",
+      "severity_on_fail": "high",
+      "needs_agent_on_fail": false,
+      "required_fields": [
+        "customer.billing_mode",
+        "customer.basic_charge_mode",
+        "contract.capacity_price",
+        "contract.demand_price",
+        "bill_line_items[].item_type"
+      ],
+      "demo_logic": "two_part users must have a valid basic_charge_mode and matching capacity_charge or demand_charge line item"
+    },
+    {
+      "rule_id": "MAX_DEMAND_OVER_CONTRACT",
+      "category": "demand_threshold",
+      "priority": "P0",
+      "severity_on_fail": "high",
+      "needs_agent_on_fail": true,
+      "required_fields": [
+        "customer.contract_max_demand_kw",
+        "meter_reading.max_demand_kw"
+      ],
+      "demo_logic": "max_demand_kw <= contract_max_demand_kw * over_limit_ratio",
+      "default_params": {
+        "over_limit_ratio": 1.05
+      }
+    },
+    {
+      "rule_id": "POWER_FACTOR_THRESHOLD",
+      "category": "power_factor",
+      "priority": "P0",
+      "severity_on_fail": "medium",
+      "needs_agent_on_fail": true,
+      "required_fields": [
+        "customer.power_factor_threshold",
+        "meter_reading.avg_power_factor"
+      ],
+      "demo_logic": "avg_power_factor >= power_factor_threshold, and bills with power_factor_adjustment should not miss avg_power_factor"
+    },
+    {
+      "rule_id": "SETTLEMENT_MODE_MARKET_STATUS_MATCH",
+      "category": "rule_routing",
+      "priority": "P0",
+      "severity_on_fail": "high",
+      "needs_agent_on_fail": true,
+      "required_fields": [
+        "customer.market_participation_status",
+        "bill_header.settlement_mode"
+      ],
+      "demo_logic": "grid_agent maps to grid_agent_purchase; retail_market and wholesale_market should not continue under grid_agent_purchase"
+    },
+    {
+      "rule_id": "METER_DATA_QUALITY_LOW",
+      "category": "data_quality",
+      "priority": "P0",
+      "severity_on_fail": "high",
+      "needs_agent_on_fail": true,
+      "required_fields": [
+        "meter_reading.data_quality_score",
+        "meter_reading.estimate_flag",
+        "meter_reading.reading_start_date",
+        "meter_reading.reading_end_date"
+      ],
+      "demo_logic": "estimate_flag=true or data_quality_score < 0.85 or missing key reading dates"
+    }
+  ],
+  "temporal_rules": [
+    {
+      "rule_id": "GRID_AGENT_TOU_POLICY_REQUIRED",
+      "category": "policy_routing",
+      "priority": "P1",
+      "severity_on_fail": "high",
+      "needs_agent_on_fail": true,
+      "required_fields": [
+        "customer.market_participation_status",
+        "bill_header.settlement_mode",
+        "contract.tou_policy_code",
+        "meter_reading.tip_kwh",
+        "meter_reading.deep_valley_kwh"
+      ],
+      "demo_logic": "grid_agent_purchase bills must match an effective provincial TOU policy snapshot"
+    },
+    {
+      "rule_id": "MARKET_USER_NO_FIXED_TOU_AFTER_2026_03_01",
+      "category": "policy_split",
+      "priority": "P1",
+      "rule_nature": "demo_inference",
+      "severity_on_fail": "critical",
+      "needs_agent_on_fail": true,
+      "required_fields": [
+        "customer.market_participation_status",
+        "bill_header.bill_month",
+        "bill_header.settlement_mode",
+        "contract.tou_policy_code"
+      ],
+      "demo_logic": "market users after 2026-03 should not be forced through a fixed government TOU template"
+    },
+    {
+      "rule_id": "ZJ_TIP_SEASONAL_POLICY_DEMO",
+      "category": "provincial_special_case",
+      "priority": "P1",
+      "severity_on_fail": "medium",
+      "needs_agent_on_fail": true,
+      "required_fields": [
+        "customer.province_code",
+        "customer.customer_type",
+        "bill_header.bill_month",
+        "contract.tou_policy_code",
+        "meter_reading.tip_kwh"
+      ],
+      "demo_logic": "zj industrial_commercial bills after 2021-10 should align with a Zhejiang TOU policy version that supports tip segments"
+    }
+  ],
+  "event_rules": [
+    {
+      "rule_id": "ACTIVE_REDUCE_CAPACITY_EVENT_CONFLICT",
+      "category": "business_event_conflict",
+      "priority": "P1",
+      "severity_on_fail": "high",
+      "needs_agent_on_fail": true,
+      "required_fields": [
+        "audit_events[].event_type",
+        "audit_events[].event_status",
+        "audit_events[].event_start",
+        "audit_events[].event_end",
+        "customer.basic_charge_mode",
+        "bill_line_items[].item_type"
+      ],
+      "demo_logic": "active reduce_capacity or suspend events should not coexist with unchanged demand_charge or capacity_charge collection"
+    }
+  ],
+  "deferred_rules": [
+    "TRANSFER_SUPPLY_TOTAL_NOT_EXCEED_MASTER",
+    "CT_PT_MULTIPLIER_ARCHIVE_MATCH",
+    "CROSS_POLICY_CUTOVER_SEGMENT_RECALCULATION",
+    "LOAD_PROFILE_DEMAND_TREND_ANALYSIS"
+  ]
+}
